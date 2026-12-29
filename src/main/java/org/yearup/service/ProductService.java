@@ -52,7 +52,7 @@ public class ProductService
         Product existing = productRepository.findById(productId).orElseThrow();
         /*
         list of what Product has
-        
+
         this.productId = productId;
         this.name = name;
         this.price = price;

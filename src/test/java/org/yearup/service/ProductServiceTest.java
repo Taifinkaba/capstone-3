@@ -80,29 +80,4 @@ class ProductServiceTest {
         assertEquals(expected, actual);
     }
 
-    @Test
-    void search() {
-
-
-    }
-
-    @Test
-    void listByCategoryId() {
-    }
-
-    @Test
-    void getById() {
-    }
-
-    @Test
-    void create() {
-    }
-
-    @Test
-    void update() {
-    }
-
-    @Test
-    void delete() {
-    }
 }
