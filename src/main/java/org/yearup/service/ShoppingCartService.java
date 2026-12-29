@@ -1,12 +1,21 @@
 package org.yearup.service;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 import org.yearup.models.CartItem;
 import org.yearup.models.Product;
 import org.yearup.models.ShoppingCart;
 import org.yearup.models.ShoppingCartItem;
 import org.yearup.repository.ShoppingCartRepository;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -48,19 +57,64 @@ public class ShoppingCartService
     }
 
     // add additional methods here
+
     // post
     public ShoppingCart addProduct(int userId, int productId){
-        return null;
+        Product p = this.productService.getById(productId);
+
+        if(p == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+
+        CartItem item = this.shoppingCartRepository.findByUserIdAndProductId(userId, productId);
+
+        if(item == null){
+            // create item
+            item = new CartItem();
+
+            // assign ID
+            item.setUserId(userId);
+            item.setProductId(productId);
+
+            // set quantity
+            item.setQuantity(1);
+        } else {
+            // increase quantity if it exist
+            item.setQuantity(item.getQuantity()+1);
+        }
+
+        // save item to db
+        this.shoppingCartRepository.save(item);
+
+        // return updated cart
+        return this.getByUserId(userId);
     }
 
     // put
     public ShoppingCart updateQuantity(int userId, int productId, int quantity){
-        return null;
+        CartItem item = this.shoppingCartRepository.findByUserIdAndProductId(userId, productId);
+
+        // validation check
+        if(quantity <= 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        if(item == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+
+        // update quantity
+        item.setQuantity(quantity);
+
+        // save item
+        this.shoppingCartRepository.save(item);
+
+        // return updated cart
+        return this.getByUserId(userId);
     }
 
     // delete
     public ShoppingCart clearCart(int userId){
-        this.shoppingCartRepository.deleteByUserId(userId);
+        // get items from that ID
+        ArrayList<CartItem> cartItemList = new ArrayList<>(this.shoppingCartRepository.findByUserId(userId));
+
+        // delete item from that list from db
+        this.shoppingCartRepository.deleteAll(cartItemList);
+
+        // return empty cart with ID
         return this.getByUserId(userId);
     }
 }
